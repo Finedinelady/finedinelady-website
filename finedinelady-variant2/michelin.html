@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Michelin list | Finedinelady</title>
+<meta name="description" content="Every Michelin-starred restaurant food critic Shelley has visited, by country and stars.">
+<meta property="og:title" content="The Michelin list | Finedinelady"><meta property="og:description" content="Every Michelin-starred restaurant food critic Shelley has visited, by country and stars."><meta property="og:image" content="assets/img/triptyque.jpg">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/pinyon-script-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/classique.css">
+</head>
+<body data-page="michelin" class="v-classique">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap head-in">
+    <a class="logo" href="index.html">Finedinelady</a>
+    <p class="tagline">Your favourite food critic, eating her way through the Michelin Guide</p>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" class="site-nav" aria-label="Main"><a data-nav="home" href="index.html">Home</a><a data-nav="michelin" href="michelin.html">Michelin</a><a data-nav="guides" href="guides.html">Food Guides</a><a data-nav="about" href="about.html">About me</a><a data-nav="collab" href="collaborations.html">Collaborations</a><a data-nav="contact" href="contact.html">Contact</a></nav>
+  </div>
+</header>
+<main id="main">
+<section class="page-hero"><div class="wrap ph-in">
+  <p class="label">The Michelin list</p><h1>Every star I’ve tasted</h1><p class="lead">80+ starred restaurants across Europe and Asia, and counting.</p></div></section>
+<section class="band globe-band"><div class="wrap">
+  <p class="label">The globe</p><h2>Where I've eaten</h2>
+  <p class="lead">Every star marks a city where I've eaten at a starred table. Tap a star to see the restaurants — tap a number where cities sit close together to pick one.</p>
+  <div class="globe-tools">
+    <label class="g-jump"><span class="hidden">Jump to your next destination</span><select id="globeJump"><option value="">Jump to your next destination</option></select></label>
+    <div class="globe-legend"><span><img class="dot one" src="assets/img/ster.png" alt="">One or two stars</span><span><img class="dot three" src="assets/img/ster.png" alt="">Three stars</span></div>
+  </div>
+  <div class="map-stage" id="mapStage">
+    <img class="map-img" src="assets/img/europe-map.svg" alt="Map of Western Europe marking every city where Shelley has eaten at a starred table" width="1200" height="900">
+    <div class="map-pins" id="mapPins"></div>
+    <div class="map-cluster-sheet" id="mapClusterSheet" hidden>
+      <div class="map-cluster-card">
+        <button type="button" class="map-cluster-close" id="mapClusterClose" aria-label="Close">×</button>
+        <p class="label">Several cities here</p>
+        <ul id="mapClusterList"></ul>
+      </div>
+    </div>
+  </div>
+  <article class="globe-panel" id="globePanel"><h3></h3><p class="muted"></p><ul></ul></article>
+  <a class="link-arrow" href="#mlist">The full list</a>
+</div></section>
+<section class="band m-band"><div class="wrap">
+  <div class="m-intro">
+    <div class="prose">
+      <p>Below is the list of Michelin-starred restaurants I have eaten at, which totals some 80+ restaurants spread across Europe and Asia. Some of these predate my Instagram, so I have quite a backlog of places to post about. I’ll keep adding links to the reviews as I go.</p>
+      <p class="muted">Have a specific question or want a recommendation? Message me on <a href="https://www.instagram.com/finedinelady/">Instagram</a> or send me an <a href="contact.html">email</a>.</p>
+    </div>
+    <figure class="photo m-photo reveal"><img src="assets/img/chefs-stgeorge.jpg" alt="Shelley with chefs Heinz Beck and Salvatore Iuliano" loading="lazy" width="760" height="1012"><figcaption>With chefs Heinz Beck and Salvatore Iuliano, St. George, Taormina</figcaption></figure>
+  </div>
+  <div class="m-counts">
+    <div><b data-count="total">79</b><span>restaurants listed here</span></div>
+    <div><b data-count="three">4</b><span>three stars</span></div>
+    <div><b data-count="two">20</b><span>two stars</span></div>
+    <div><b data-count="countries">9</b><span>countries</span></div>
+  </div>
+  <div class="m-tools">
+    <label class="search"><span class="hidden">Search</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="msearch" type="search" placeholder="Search a restaurant or city" autocomplete="off"></label>
+    <div class="row" id="mcountries" role="group" aria-label="Country"></div>
+    <div class="row" id="mstars" role="group" aria-label="Stars"></div>
+    <p id="mresult" aria-live="polite"></p>
+  </div>
+  <div class="m-groups" id="mlist"></div>
+</div></section>
+</main>
+<footer class="site-footer">
+  
+  <div class="wrap foot-grid">
+    <div class="foot-id"><a class="logo" href="index.html">Finedinelady</a><p class="muted foot-tag">Your favourite food critic, eating her way through the Michelin Guide</p></div>
+    <nav aria-label="Footer"><a data-nav="home" href="index.html">Home</a><a data-nav="michelin" href="michelin.html">Michelin</a><a data-nav="guides" href="guides.html">Food Guides</a><a data-nav="about" href="about.html">About me</a><a data-nav="collab" href="collaborations.html">Collaborations</a><a data-nav="contact" href="contact.html">Contact</a></nav>
+    <div class="foot-contact"><a href="mailto:contact@finedinelady.com">contact@finedinelady.com</a><div class="socials"><a href="https://www.instagram.com/finedinelady/" aria-label="Instagram @finedinelady"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.tiktok.com/@finedinelady" aria-label="TikTok @finedinelady"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.6 2.8 2.4 4.4 5 4.6"/></svg></a><a href="mailto:contact@finedinelady.com" aria-label="Email contact@finedinelady.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></a></div></div>
+  </div>  <div class="wrap legal"><span>&copy; <span data-year>2026</span> Finedinelady. All photos by Shelley.</span><span>Stars shown as at the time of my visit.</span></div>
+</footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
