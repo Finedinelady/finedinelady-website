@@ -56,8 +56,6 @@ FDL.restaurants = [
   { n: "Zeezout", c: "Rotterdam", k: "NL", s: 1 },
   { n: "Zout & Citroen", c: "Oosterhout", k: "NL", s: 1 },
   { n: "1857", c: "Roosendaal", k: "NL", s: 1 },
-  // Curaçao
-  { n: "Vista", c: "Willemstad (Curaçao)", k: "CW", s: 1 },
   // Belgium
   { n: "Arden", c: "Villers-sur-Lesse", k: "BE", s: 1 },
   { n: "Le Pristine", c: "Antwerp", k: "BE", s: 1 },
@@ -101,7 +99,7 @@ FDL.restaurants = [
 
 FDL.countries = {
   NL: "The Netherlands", BE: "Belgium", UK: "England", FR: "France", DE: "Germany",
-  IT: "Italy", PL: "Poland", PT: "Portugal", ES: "Spain", CH: "Switzerland", CW: "Curaçao"
+  IT: "Italy", PL: "Poland", PT: "Portugal", ES: "Spain", CH: "Switzerland"
 };
 
 /* Food guides. lat/lng are real coordinates; the map places the pins itself. */

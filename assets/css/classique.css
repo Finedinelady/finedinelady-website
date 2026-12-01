@@ -121,6 +121,7 @@
 .band.tight { padding-top: 0; }
 .band.tight-b { padding-bottom: clamp(28px, 3.4vw, 44px); }
 .letter-rule { margin: 40px auto 0; }
+.label-lg { font-size: 15px; letter-spacing: .26em; margin-bottom: 18px; }
 
 /* home photo carousel */
 .carousel { position: relative; }
@@ -217,6 +218,7 @@
   body.nav-open .site-nav { display: flex; }
   .disc-in, .m-intro, .about-in, .favs-in, .collab-in, .contact-in { grid-template-columns: 1fr; }
   .disc-text { text-align: center; justify-items: center; }
+  .disc-photo { order: -1; }
   .doors { grid-template-columns: 1fr; }
   .fav-photos { grid-template-columns: 1fr; }
   .globe-tools { flex-direction: column; }
