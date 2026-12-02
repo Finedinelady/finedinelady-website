@@ -71,8 +71,9 @@
 .door:hover { border-color: var(--champagne); }
 .door .label { margin: 0; }
 .door h3 { color: #fff; }
-.door p { color: rgba(245,239,230,.85); margin: 0 0 8px; }
+.door p { color: rgba(245,239,230,.85); margin: 0 0 8px; min-height: 3.3em; }
 .door .link-arrow { color: var(--champagne); }
+.door-framed::before { content: ""; position: absolute; inset: 0; z-index: 0; background-image: inherit; background-size: contain; background-position: center; background-repeat: no-repeat; }
 
 /* globe */
 .globe-band { text-align: center; }
