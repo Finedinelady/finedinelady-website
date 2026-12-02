@@ -106,9 +106,25 @@
     let country = linkedCity ? G[linkedCity].country : null;
     let hidden = new Set(); let active = null; let spin = -14;
 
-    /* real coordinates -> illustrated map (viewBox 1000 x 800) */
-    const P = (lat, lng) => [((lng - 4.34673) / 0.02355) * 1000, ((52.0178 - lat) / 0.0116) * 800];
+    /* real coordinates -> illustrated map (viewBox 1000 x 800).
+       Delft has its own hand-drawn streets below, calibrated to a fixed box.
+       Any other city gets its pins placed on a plain map, auto-framed around
+       its own spots, until it gets a hand-drawn map of its own. */
+    const delftBbox = [4.34673, 4.37028, 52.0062, 52.0178]; // lngMin, lngMax, latMin, latMax
+    const autoBbox = (g) => {
+      const lats = g.spots.map((s) => s.lat), lngs = g.spots.map((s) => s.lng);
+      const latMin = Math.min(...lats), latMax = Math.max(...lats), lngMin = Math.min(...lngs), lngMax = Math.max(...lngs);
+      const latPad = (latMax - latMin) * 0.3 || 0.01, lngPad = (lngMax - lngMin) * 0.3 || 0.01;
+      return [lngMin - lngPad, lngMax + lngPad, latMin - latPad, latMax + latPad];
+    };
+    let P = (lat, lng) => [((lng - 4.34673) / 0.02355) * 1000, ((52.0178 - lat) / 0.0116) * 800];
+    const setMapFor = (key) => {
+      const [LNG0, LNG1, LAT0, LAT1] = key === 'delft' ? delftBbox : autoBbox(G[key]);
+      P = (lat, lng) => [((lng - LNG0) / (LNG1 - LNG0)) * 1000, ((LAT1 - lat) / (LAT1 - LAT0)) * 800];
+    };
     const pt = (lat, lng) => P(lat, lng).map((v) => v.toFixed(0)).join(' ');
+    const plainMap = `<rect width="1000" height="800" class="m-paper"/>
+      <g class="m-compass" transform="translate(940 60)"><circle r="22"/><path d="M0 -15 L6 4 L0 0 L-6 4 Z"/><text y="38" text-anchor="middle">N</text></g>`;
     const delftMap = `
       <rect width="1000" height="800" class="m-paper"/>
       <g class="m-street">
@@ -194,6 +210,7 @@
           <div class="g-soon"><p>I'm writing this guide right now. Follow <a href="https://www.instagram.com/finedinelady/">@finedinelady</a> to be the first to know when it's live.</p></div>`;
         return;
       }
+      setMapFor(city);
       const sp = spotsOf(g);
       guide.innerHTML = `
         <div class="g-head"><h2>${esc(g.name)}</h2><p class="lead">${esc(g.sub)}</p></div>
@@ -203,7 +220,7 @@
           ${is3d ? `<button type="button" class="chip view-toggle" aria-pressed="${document.body.classList.contains('flat')}">Flat view</button>` : ''}</div>
         <div class="g-map">
           <div class="g-canvas"><div class="g-stage"${is3d ? ` style="--spin:${spin}deg"` : ''}><div class="g-plane">
-            <svg viewBox="0 0 1000 800" role="img" aria-label="Illustrated map of ${esc(g.name)}">${delftMap}</svg>
+            <svg viewBox="0 0 1000 800" role="img" aria-label="Illustrated map of ${esc(g.name)}">${city === 'delft' ? delftMap : plainMap}</svg>
             ${sp.map(pinHTML).join('')}</div></div>
             <p class="g-note">Illustrated map</p></div>
           <div class="g-side">${card(g.spots[active])}</div>

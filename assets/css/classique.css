@@ -219,7 +219,11 @@
   .disc-in, .m-intro, .about-in, .favs-in, .collab-in, .contact-in { grid-template-columns: 1fr; }
   .disc-text { text-align: center; justify-items: center; }
   .disc-photo { order: -1; }
+  .m-intro .prose { text-align: center; }
+  .m-intro { justify-items: center; }
+  .m-photo { margin-inline: auto; }
   .doors { grid-template-columns: 1fr; }
+  .door { justify-items: center; text-align: center; }
   .fav-photos { grid-template-columns: 1fr; }
   .globe-tools { flex-direction: column; }
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
