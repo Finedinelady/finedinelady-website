@@ -141,6 +141,7 @@ figcaption { font-size: 14px; color: var(--ink-muted); margin-top: 12px; }
 .m-street path { stroke: #fbf8f3; stroke-width: 9; fill: none; stroke-linecap: round; }
 .m-water path { stroke: #c7cfd1; stroke-width: 16; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .m-water .ring { stroke-width: 20; }
+.m-sea { fill: #c7d7d9; }
 .m-place rect { fill: #e2d6c3; stroke: var(--ivory-line); }
 .m-mark * { fill: #cbbda7; }
 .m-label text { font: 500 17px var(--font-sans); fill: var(--ivory-muted); letter-spacing: .04em; }

@@ -143,8 +143,9 @@
 .m-intro { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; align-items: start; margin-bottom: 56px; }
 .m-intro .prose { font: italic 400 22px/1.6 var(--font-display); }
 .m-intro .prose .muted { font-size: 19px; }
-.m-photo { margin: 0; }
+.m-photo { margin: 0; background: none; }
 .m-photo img { aspect-ratio: 3 / 4; }
+.m-photo figcaption { text-align: center; }
 .m-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--line); margin-bottom: 40px; }
 .m-counts div { padding: 26px 8px; text-align: center; border-left: 1px solid var(--line); }
 .m-counts div:first-child { border-left: 0; }
@@ -174,12 +175,10 @@
 .fav-photos .photo { margin: 0; background: none; }
 
 .collab-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
-.collage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.collage .photo { margin: 0; }
-.collage .c2 { grid-row: span 2; }
-.collage .photo img { aspect-ratio: auto; }
-.collage .c1 img, .collage .c3 img { aspect-ratio: 1; }
-.collage .c2 img { height: 100%; }
+.collage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.collage .photo { margin: 0; background: none; }
+.collage .photo img { aspect-ratio: 3 / 4; }
+.collage .photo figcaption { text-align: center; }
 .ivory-soft { background: var(--cocoa); }
 .steps { margin-top: 56px; }
 .clients-band { text-align: center; border-top: 1px solid var(--line); overflow: hidden; padding-bottom: 36px; }
@@ -200,15 +199,20 @@
 .ph-in .btn-primary { margin-top: 32px; }
 
 /* footer */
-.foot-grid { align-items: center; }
+.foot-grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 32px; }
+.foot-grid nav { order: 1; justify-self: start; }
+.foot-id { order: 2; justify-self: center; text-align: center; }
+.foot-contact { order: 3; justify-self: end; display: grid; gap: 12px; justify-items: end; }
 .site-footer .logo { font-size: 40px; }
 .foot-tag { font-size: 13px; margin: 6px 0 0; }
-.foot-contact { display: grid; gap: 12px; justify-items: end; }
 .giant { color: var(--ink); opacity: .96; }
 @media (max-width: 760px) {
-  .foot-grid { justify-content: center; text-align: center; }
+  .foot-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .foot-grid nav, .foot-id, .foot-contact { justify-self: center; }
   .foot-id, .foot-contact { align-items: center; justify-items: center; }
-  .foot-grid nav { justify-content: center; }
+  .foot-grid nav { justify-content: center; order: 2; }
+  .foot-id { order: 1; }
+  .foot-contact { order: 3; }
 }
 
 @media (max-width: 900px) {
