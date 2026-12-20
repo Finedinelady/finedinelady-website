@@ -96,6 +96,7 @@
     const G = D.guides, C = D.categories, keys = Object.keys(G);
     const countries = [...new Set(keys.map((k) => G[k].country))];
     const tabs = $('#gtabs');
+    const cityLabel = $('#gCityLabel');
     const ctabs = $('#gcountries');
     const citySection = $('#gCitySection');
     const is3d = document.body.dataset.three === 'on';
@@ -162,19 +163,30 @@
       </g>
       <g class="m-compass" transform="translate(940 60)"><circle r="22"/><path d="M0 -15 L6 4 L0 0 L-6 4 Z"/><text y="38" text-anchor="middle">N</text></g>`;
 
+    const CATORDER = ['fine', 'lunch', 'sweet', 'drinks', 'stay', 'skip', 'beachclub'];
+    const CORE_CATS = ['fine', 'lunch', 'sweet', 'drinks', 'stay', 'skip'];
+    const CAT_ICON = {
+      fine: `<path class="ico" d="M14.3 14 V18 M16 14 V26 M17.7 14 V18 M24 14 C22.5 15.5 22.5 17.5 24 18.5 V26"/>`,
+      lunch: `<path class="ico" d="M14.3 14 V18 M16 14 V26 M17.7 14 V18 M24 14 C22.5 15.5 22.5 17.5 24 18.5 V26"/>`,
+      sweet: `<path class="ico" d="M14.5 16 H23.5 L22.6 25 H15.4 Z M23.5 18.5 C26.3 18.5 26.3 22.5 23.5 22.5"/>`,
+      drinks: `<path class="ico" d="M14 15 H26 M14 15 L20 21 M26 15 L20 21 M20 21 V26 M16 26 H24"/>`,
+      stay: `<path class="ico" d="M13.5 25 V17 M13.5 21 H26.5 M26.5 21 V25 M14.5 19.3 H18.5 V17.7 H14.5 Z"/>`,
+      beachclub: `<path class="ico" d="M13 20.5 C13 15.5 27 15.5 27 20.5 Z M20 20.5 V26.5 M18 26.5 H22"/>`
+    };
     const spotsOf = (g) => g.spots.map((s, i) => ({ ...s, i })).filter((s) => !hidden.has(s.cat));
     const pinHTML = (s) => {
       const [x, y] = P(s.lat, s.lng);
       const c = C[s.cat];
+      const mark = s.cat === 'skip' ? '<path class="x" d="M14 14 L26 26 M26 14 L14 26"/>' : (CAT_ICON[s.cat] || '<circle cx="20" cy="20" r="6.5"/>');
       return `<button type="button" class="pin${active === s.i ? ' on' : ''}${s.area ? ' area' : ''}" data-i="${s.i}" style="left:${(x / 10).toFixed(2)}%;top:${(y / 8).toFixed(2)}%;--c:${c.color}" aria-label="${esc(s.name)}, ${esc(c.label)}">
-        <span class="pin-in">${s.area ? '<span class="pin-area"></span>' : ''}<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 51 C13 41 2 32 2 20 A18 18 0 1 1 38 20 C38 32 27 41 20 51 Z"/>${s.cat === 'skip' ? '<path class="x" d="M14 14 L26 26 M26 14 L14 26"/>' : '<circle cx="20" cy="20" r="6.5"/>'}</svg></span>
+        <span class="pin-in">${s.area ? '<span class="pin-area"></span>' : ''}<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 51 C13 41 2 32 2 20 A18 18 0 1 1 38 20 C38 32 27 41 20 51 Z"/>${mark}</svg></span>
         <span class="pin-tip">${esc(s.name)}</span></button>`;
     };
 
     const card = (s) => s ? `
       <article class="g-card">
         <button type="button" class="g-close" aria-label="Close">&times;</button>
-        ${s.photo ? `<div class="g-photo${s.logo ? ' logo' : ''}"><img src="assets/img/${esc(s.photo)}" alt="${esc(s.name)}" loading="lazy"></div>` : ''}
+        ${s.photo ? `<div class="g-photo${s.logo ? ' logo' : ''}${s.contain ? ' contain' : ''}"><img src="assets/img/${esc(s.photo)}" alt="${esc(s.name)}" loading="lazy"${s.focus ? ` style="object-position:${esc(s.focus)}"` : ''}></div>` : ''}
         <div class="g-body">
           <p class="label" style="color:${C[s.cat].color}">${s.cat === 'skip' ? 'Skip it' : esc(C[s.cat].label)}${s.stars ? ' &nbsp;' + stars(s.stars) : ''}</p>
           <h3>${esc(s.name)}</h3>
@@ -197,7 +209,13 @@
       if (!country) { if (citySection) citySection.hidden = true; return; }
       if (citySection) citySection.hidden = false;
       const cityKeys = keys.filter((k) => G[k].country === country);
+      /* a country with a single guide (e.g. an island) has no real "city" choice,
+         so skip that step entirely: hide the picker and open its one guide directly */
+      const skipCityPick = cityKeys.length <= 1;
+      if (cityLabel) cityLabel.hidden = skipCityPick;
+      tabs.hidden = skipCityPick;
       tabs.innerHTML = cityKeys.map((k) => `<button type="button" role="tab" class="g-tab" data-k="${k}" aria-selected="${k === city}">${esc(G[k].name)}</button>`).join('');
+      if (skipCityPick && !city && cityKeys[0]) { city = cityKeys[0]; history.replaceState(null, '', '#' + city); }
       /* a country is chosen but no city yet — wait for an explicit city tap
          rather than guessing one, so the two steps stay genuinely separate */
       if (!city) {
@@ -215,7 +233,7 @@
       guide.innerHTML = `
         <div class="g-head"><h2>${esc(g.name)}</h2><p class="lead">${esc(g.sub)}</p></div>
         <div class="g-intro">${g.intro.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
-        <div class="g-filter" role="group" aria-label="Show categories">${Object.keys(C).map((c) =>
+        <div class="g-filter" role="group" aria-label="Show categories">${Object.keys(C).filter((c) => CORE_CATS.includes(c) || g.spots.some((s) => s.cat === c)).map((c) =>
           `<button type="button" class="chip" data-c="${c}" aria-pressed="${!hidden.has(c)}"><i style="background:${C[c].color}"></i>${esc(C[c].label)} <span class="n">${g.spots.filter((s) => s.cat === c).length}</span></button>`).join('')}
           ${is3d ? `<button type="button" class="chip view-toggle" aria-pressed="${document.body.classList.contains('flat')}">Flat view</button>` : ''}</div>
         <div class="g-map">
@@ -225,7 +243,7 @@
             <p class="g-note">Illustrated map</p></div>
           <div class="g-side">${card(g.spots[active])}</div>
         </div>
-        <ol class="g-list">${g.spots.map((s, i) => `<li><button type="button" data-i="${i}"><i style="background:${C[s.cat].color}"></i><span>${esc(s.name)}</span><small>${esc(C[s.cat].label)}</small></button></li>`).join('')}</ol>`;
+        <ol class="g-list">${g.spots.map((s, i) => ({ ...s, i })).sort((a, b) => CATORDER.indexOf(a.cat) - CATORDER.indexOf(b.cat)).map((s) => `<li><button type="button" data-i="${s.i}"><i style="background:${C[s.cat].color}"></i><span>${esc(s.name)}${s.stars ? ' ' + stars(s.stars) : ''}</span><small>${esc(C[s.cat].label)}</small></button></li>`).join('')}</ol>`;
     };
     const open = (i) => { active = i; render(); const c = $('.g-card', guide); if (c && window.innerWidth < 900) c.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' }); };
     if (ctabs) ctabs.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; country = b.dataset.c; city = null; active = null; hidden = new Set(); history.replaceState(null, '', location.pathname + location.search); render(); });

@@ -117,6 +117,8 @@ figcaption { font-size: 14px; color: var(--ink-muted); margin-top: 12px; }
 .m-rows { list-style: none; margin: 0; padding: 0; }
 .m-row { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
 .m-row .stars img { width: 15px; height: 15px; }
+.g-list .stars { gap: 2px; }
+.g-list .stars img { width: 13px; height: 13px; }
 .m-name { color: var(--ink); }
 .m-city { color: var(--ink-muted); font-size: 14px; text-align: right; }
 .green { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #7fae7a; border: 1px solid #4e6b4b; padding: 2px 6px; border-radius: 999px; margin-left: 6px; }
@@ -158,6 +160,7 @@ figcaption { font-size: 14px; color: var(--ink-muted); margin-top: 12px; }
 .pin svg path:first-child { fill: var(--c); stroke: #fff; stroke-width: 2.5; }
 .pin svg circle { fill: #fff; }
 .pin svg .x { stroke: #fff; stroke-width: 3; stroke-linecap: round; fill: none; }
+.pin svg .ico { stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 .pin:hover .pin-in, .pin.on .pin-in, .pin:focus-visible .pin-in { transform: scale(1.2) translateY(-3px); }
 .pin.on { z-index: 3; }
 .pin:focus { outline: none; }
@@ -167,7 +170,9 @@ figcaption { font-size: 14px; color: var(--ink-muted); margin-top: 12px; }
 .pin:hover .pin-tip, .pin:focus-visible .pin-tip { opacity: 1; }
 .g-photo { aspect-ratio: 16 / 10; overflow: hidden; background: var(--ivory-2); }
 .g-photo img { width: 100%; height: 100%; object-fit: cover; }
+.g-photo.logo { background: #fff; }
 .g-photo.logo img { object-fit: contain; padding: 24px; }
+.g-photo.contain img { object-fit: contain; padding: 10px; }
 .muted-ivory { color: var(--ivory-muted) !important; font-size: 15px !important; }
 .g-side { padding: 0; display: flex; max-height: 820px; overflow: auto; }
 .g-card { position: relative; width: 100%; }
