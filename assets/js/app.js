@@ -243,7 +243,7 @@
             <p class="g-note">Illustrated map</p></div>
           <div class="g-side">${card(g.spots[active])}</div>
         </div>
-        <ol class="g-list">${g.spots.map((s, i) => ({ ...s, i })).sort((a, b) => CATORDER.indexOf(a.cat) - CATORDER.indexOf(b.cat)).map((s) => `<li><button type="button" data-i="${s.i}"><i style="background:${C[s.cat].color}"></i><span>${esc(s.name)}${s.stars ? ' ' + stars(s.stars) : ''}</span><small>${esc(C[s.cat].label)}</small></button></li>`).join('')}</ol>`;
+        <ol class="g-list">${g.spots.map((s, i) => ({ ...s, i })).sort((a, b) => CATORDER.indexOf(a.cat) - CATORDER.indexOf(b.cat) || (b.stars || 0) - (a.stars || 0)).map((s) => `<li><button type="button" data-i="${s.i}"><i style="background:${C[s.cat].color}"></i><span>${esc(s.name)}${s.stars ? ' ' + stars(s.stars) : ''}</span><small>${esc(C[s.cat].label)}</small></button></li>`).join('')}</ol>`;
     };
     const open = (i) => { active = i; render(); const c = $('.g-card', guide); if (c && window.innerWidth < 900) c.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' }); };
     if (ctabs) ctabs.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; country = b.dataset.c; city = null; active = null; hidden = new Set(); history.replaceState(null, '', location.pathname + location.search); render(); });
