@@ -62,7 +62,11 @@
   const list = $('#mlist');
   if (list) {
     const state = { k: 'ALL', s: 0, q: '' };
-    const order = Object.keys(D.countries);
+    /* only list a country here once it actually has a starred restaurant —
+       e.g. Curaçao has a food guide but no Michelin stars (yet), so it stays
+       off this page without needing to remove it from D.countries, which the
+       food guides page still relies on for its own country labels */
+    const order = Object.keys(D.countries).filter((k) => R.some((r) => r.k === k));
     const cWrap = $('#mcountries'), sWrap = $('#mstars'), q = $('#msearch'), out = $('#mresult');
     const chip = (val, label, on, extra = '') => `<button type="button" class="chip" data-v="${val}" aria-pressed="${on}">${label}${extra}</button>`;
     const drawChips = () => {
@@ -113,7 +117,8 @@
        its own spots, until it gets a hand-drawn map of its own. */
     const delftBbox = [4.34673, 4.37028, 52.0062, 52.0178]; // lngMin, lngMax, latMin, latMax
     const autoBbox = (g) => {
-      const lats = g.spots.map((s) => s.lat), lngs = g.spots.map((s) => s.lng);
+      const mapped = g.spots.filter((s) => !s.offmap && !s.pinPos);
+      const lats = mapped.map((s) => s.lat), lngs = mapped.map((s) => s.lng);
       const latMin = Math.min(...lats), latMax = Math.max(...lats), lngMin = Math.min(...lngs), lngMax = Math.max(...lngs);
       const latPad = (latMax - latMin) * 0.3 || 0.01, lngPad = (lngMax - lngMin) * 0.3 || 0.01;
       return [lngMin - lngPad, lngMax + lngPad, latMin - latPad, latMax + latPad];
@@ -163,7 +168,7 @@
       </g>
       <g class="m-compass" transform="translate(940 60)"><circle r="22"/><path d="M0 -15 L6 4 L0 0 L-6 4 Z"/><text y="38" text-anchor="middle">N</text></g>`;
 
-    const CATORDER = ['fine', 'lunch', 'sweet', 'drinks', 'stay', 'skip', 'beachclub'];
+    const CATORDER = ['fine', 'lunch', 'pintxos', 'sweet', 'drinks', 'stay', 'skip', 'beachclub'];
     const CORE_CATS = ['fine', 'lunch', 'sweet', 'drinks', 'stay', 'skip'];
     const CAT_ICON = {
       fine: `<path class="ico" d="M14.3 14 V18 M16 14 V26 M17.7 14 V18 M24 14 C22.5 15.5 22.5 17.5 24 18.5 V26"/>`,
@@ -171,11 +176,12 @@
       sweet: `<path class="ico" d="M14.5 16 H23.5 L22.6 25 H15.4 Z M23.5 18.5 C26.3 18.5 26.3 22.5 23.5 22.5"/>`,
       drinks: `<path class="ico" d="M14 15 H26 M14 15 L20 21 M26 15 L20 21 M20 21 V26 M16 26 H24"/>`,
       stay: `<path class="ico" d="M13.5 25 V17 M13.5 21 H26.5 M26.5 21 V25 M14.5 19.3 H18.5 V17.7 H14.5 Z"/>`,
-      beachclub: `<path class="ico" d="M13 20.5 C13 15.5 27 15.5 27 20.5 Z M20 20.5 V26.5 M18 26.5 H22"/>`
+      beachclub: `<path class="ico" d="M13 20.5 C13 15.5 27 15.5 27 20.5 Z M20 20.5 V26.5 M18 26.5 H22"/>`,
+      pintxos: `<path class="ico" d="M13.5 26.5 L26.5 13.5 M18 22 A2 2 0 1 0 18.01 22 M22 18 A2 2 0 1 0 22.01 18"/>`
     };
-    const spotsOf = (g) => g.spots.map((s, i) => ({ ...s, i })).filter((s) => !hidden.has(s.cat));
+    const spotsOf = (g) => g.spots.map((s, i) => ({ ...s, i })).filter((s) => !hidden.has(s.cat) && !s.offmap);
     const pinHTML = (s) => {
-      const [x, y] = P(s.lat, s.lng);
+      const [x, y] = s.pinPos ? [s.pinPos[0] * 10, s.pinPos[1] * 8] : P(s.lat, s.lng);
       const c = C[s.cat];
       const mark = s.cat === 'skip' ? '<path class="x" d="M14 14 L26 26 M26 14 L14 26"/>' : (CAT_ICON[s.cat] || '<circle cx="20" cy="20" r="6.5"/>');
       return `<button type="button" class="pin${active === s.i ? ' on' : ''}${s.area ? ' area' : ''}" data-i="${s.i}" style="left:${(x / 10).toFixed(2)}%;top:${(y / 8).toFixed(2)}%;--c:${c.color}" aria-label="${esc(s.name)}, ${esc(c.label)}">
@@ -193,6 +199,7 @@
           <p class="g-addr">${esc(s.addr)}</p>
           <hr>
           <p>${esc(s.text)}</p>
+          ${s.list ? `<ul class="g-order-list">${s.list.map((it) => `<li><strong>${esc(it.name)}</strong><br>Order: ${esc(it.order)}</li>`).join('')}</ul>` : ''}
           ${s.area ? '' : `<a class="btn btn-line" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.lat + ',' + s.lng)}">Directions</a>`}
           <a class="g-handle" href="https://www.instagram.com/finedinelady/">@finedinelady</a>
         </div>
@@ -224,14 +231,14 @@
       }
       const g = G[city];
       if (g.soon) {
-        guide.innerHTML = `<div class="g-head"><h2>${esc(g.name)}</h2><p class="lead">${esc(g.sub)}</p></div>
+        guide.innerHTML = `<div class="g-head"><h2>${esc(g.name)}</h2></div>
           <div class="g-soon"><p>I'm writing this guide right now. Follow <a href="https://www.instagram.com/finedinelady/">@finedinelady</a> to be the first to know when it's live.</p></div>`;
         return;
       }
       setMapFor(city);
       const sp = spotsOf(g);
       guide.innerHTML = `
-        <div class="g-head"><h2>${esc(g.name)}</h2><p class="lead">${esc(g.sub)}</p></div>
+        <div class="g-head"><h2>${esc(g.name)}</h2></div>
         <div class="g-intro">${g.intro.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
         <div class="g-filter" role="group" aria-label="Show categories">${Object.keys(C).filter((c) => CORE_CATS.includes(c) || g.spots.some((s) => s.cat === c)).map((c) =>
           `<button type="button" class="chip" data-c="${c}" aria-pressed="${!hidden.has(c)}"><i style="background:${C[c].color}"></i>${esc(C[c].label)} <span class="n">${g.spots.filter((s) => s.cat === c).length}</span></button>`).join('')}
