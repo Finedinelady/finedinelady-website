@@ -38,7 +38,7 @@ FDL.restaurants = [
   { n: "Joelia", c: "Rotterdam", k: "NL", s: 1 },
   { n: "Latour", c: "Noordwijk aan Zee", k: "NL", s: 1 },
   { n: "La Provence", c: "Driebergen", k: "NL", s: 1 },
-  { n: "Le Epifaan", c: "Veeningen", k: "NL", s: 1 },
+  { n: "Le Epifaan", c: "Veeningen", k: "NL", s: 1, review: "restaurants/le-epifaan.html" },
   { n: "Me Liefste", c: "Wolphaartsdijk", k: "NL", s: 1 },
   { n: "Maeve", c: "Utrecht", k: "NL", s: 1, green: true },
   { n: "Noble Kitchen", c: "Cromvoirt", k: "NL", s: 1 },
@@ -75,7 +75,7 @@ FDL.restaurants = [
   // France
   { n: "Le Chabichou by Stéphane Buron", c: "Courchevel", k: "FR", s: 2 },
   { n: "Le Chiberta", c: "Paris", k: "FR", s: 1 },
-  { n: "Colette", c: "Saint-Tropez", k: "FR", s: 1 },
+  { n: "Colette", c: "Saint-Tropez", k: "FR", s: 1, review: "restaurants/colette.html" },
   // Germany
   { n: "Bianc", c: "Hamburg", k: "DE", s: 2 },
   { n: "Lakeside", c: "Hamburg", k: "DE", s: 2 },
