@@ -22,7 +22,7 @@ FDL.restaurants = [
   { n: "Vinkeles", c: "Amsterdam", k: "NL", s: 2 },
   { n: "212", c: "Amsterdam", k: "NL", s: 2 },
   { n: "Aan de Zweth", c: "Schipluiden", k: "NL", s: 1 },
-  { n: "Amerone", c: "Rotterdam", k: "NL", s: 1 },
+  { n: "Amarone", c: "Rotterdam", k: "NL", s: 1 },
   { n: "Basiliek", c: "Harderwijk", k: "NL", s: 1 },
   { n: "Bougainville", c: "Amsterdam", k: "NL", s: 1 },
   { n: "Calla's", c: "The Hague", k: "NL", s: 1 },
@@ -70,7 +70,7 @@ FDL.restaurants = [
   // England
   { n: "Sketch", c: "London", k: "UK", s: 3 },
   { n: "Alex Dilling", c: "London", k: "UK", s: 2 },
-  { n: "Row on 5", c: "London", k: "UK", s: 2 },
+  { n: "Row on 5", c: "London", k: "UK", s: 2, review: "restaurants/row-on-5.html" },
   { n: "Dorian", c: "London", k: "UK", s: 1 },
   // France
   { n: "Le Chabichou by Stéphane Buron", c: "Courchevel", k: "FR", s: 2 },

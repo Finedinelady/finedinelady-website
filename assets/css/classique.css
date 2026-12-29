@@ -206,6 +206,24 @@
 .work-form-in { max-width: 720px; margin: 0 auto; }
 .ph-in .btn-primary { margin-top: 32px; }
 
+/* single-restaurant review pages */
+.r-grid { display: grid; grid-template-columns: minmax(280px, 540px) minmax(0, 1fr); gap: 40px; align-items: start; margin-bottom: 64px; }
+.r-grid .photo { aspect-ratio: 1 / 1; margin: 0; }
+.r-lede { font: italic 400 20px/1.5 var(--font-display); color: var(--ink-muted); margin: 0 0 4px; }
+.r-lede:last-of-type { margin-bottom: 28px; }
+.r-intro { font: 400 17px/28px var(--font-sans); color: var(--ink); margin: 0 0 32px; text-align: justify; text-justify: inter-word; hyphens: auto; }
+.r-stats { border-top: 1px solid var(--line); }
+.r-stats .row { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); gap: 16px; }
+.r-stats .row > span:first-child { font: 500 12px/16px var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--champagne); flex-shrink: 0; }
+.r-stats .row > span:last-child { font: 400 17px/28px var(--font-sans); color: var(--ink); text-align: right; }
+.r-review { margin: 0 0 64px; }
+.r-review p { font: 400 17px/28px var(--font-sans); color: var(--ink); margin: 0 0 16px; text-align: justify; text-justify: inter-word; hyphens: auto; }
+.r-review p.r-subhead { font: 500 12px/16px var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--champagne); margin: 32px 0 16px; text-align: left; hyphens: auto; }
+@media (max-width: 900px) {
+  .r-grid { grid-template-columns: 1fr; }
+  .r-grid .photo { max-width: 440px; margin: 0 auto; }
+}
+
 /* footer */
 .foot-grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 32px; }
 .foot-grid nav { order: 1; justify-self: start; }

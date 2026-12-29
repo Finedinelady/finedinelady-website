@@ -83,7 +83,7 @@
       list.innerHTML = order.filter((k) => rows.some((r) => r.k === k)).map((k) => {
         const g = rows.filter((r) => r.k === k).sort((a, b) => b.s - a.s || a.n.localeCompare(b.n));
         return `<section class="m-group${g.length > 12 ? ' wide' : ''}"><h3 class="m-country">${esc(D.countries[k])}<span>${g.length}</span></h3><ul class="m-rows">` +
-          g.map((r) => `<li class="m-row">${stars(r.s)}<span class="m-name">${r.review ? `<a href="${esc(r.review)}">${esc(r.n)}</a>` : esc(r.n)}${r.green ? ' <span class="green" title="Green star">green star</span>' : ''}</span><span class="m-city">${esc(r.c)}</span></li>`).join('') +
+          g.map((r) => `<li class="m-row">${stars(r.s)}<span class="m-name">${r.review ? `<a href="${esc(r.review)}" target="_blank" rel="noopener">${esc(r.n)}</a>` : esc(r.n)}${r.green ? ' <span class="green" title="Green star">green star</span>' : ''}</span><span class="m-city">${esc(r.c)}</span></li>`).join('') +
           '</ul></section>';
       }).join('');
     };
@@ -457,14 +457,14 @@
     list: (c) => c.restaurants.slice().sort((a, b) => b.s - a.s).map((r) => `<li><span>${esc(r.n)}</span>${stars(r.s)}</li>`).join(''),
   });
 
-  /* ---------- home photo carousel ---------- */
-  const car = $('#homeCarousel');
-  if (car) {
+  /* ---------- photo carousels (home hero strip, single-restaurant galleries, ...) ---------- */
+  $$('.carousel').forEach((car) => {
     const track = $('.car-track', car);
+    if (!track) return;
     const slides = Array.from(track.children);
     const dotsWrap = $('.car-dots', car);
-    dotsWrap.innerHTML = slides.map((_, i) => `<button type="button" aria-label="Go to photo ${i + 1}"></button>`).join('');
-    const dots = Array.from(dotsWrap.children);
+    if (dotsWrap) dotsWrap.innerHTML = slides.map((_, i) => `<button type="button" aria-label="Go to photo ${i + 1}"></button>`).join('');
+    const dots = dotsWrap ? Array.from(dotsWrap.children) : [];
     const step = () => slides[0].getBoundingClientRect().width + 12;
     const update = () => {
       const i = Math.round(track.scrollLeft / step());
@@ -476,7 +476,7 @@
     $('.car-next', car)?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
     window.addEventListener('resize', update);
     update();
-  }
+  });
 
   /* ---------- contact form (Netlify Forms) ---------- */
   const form = $('form[data-netlify]');
