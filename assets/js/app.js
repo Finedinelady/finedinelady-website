@@ -478,6 +478,47 @@
     update();
   });
 
+  /* ---------- chefs marquee: auto-scrolls, but visitors can grab/swipe it too ---------- */
+  const chefsRail = $('.chefs-marquee');
+  if (chefsRail) {
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let dragging = false, dragMoved = false, startX = 0, startScroll = 0, resumeAt = 0;
+    const loop = () => {
+      const half = chefsRail.scrollWidth / 2;
+      if (half > 0) {
+        if (!dragging && !reduceMotion && performance.now() > resumeAt) chefsRail.scrollLeft += 0.5;
+        if (chefsRail.scrollLeft >= half) chefsRail.scrollLeft -= half;
+        else if (chefsRail.scrollLeft < 0) chefsRail.scrollLeft += half;
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    const pause = () => { resumeAt = performance.now() + 2600; };
+    chefsRail.addEventListener('pointerdown', (e) => {
+      dragging = true; dragMoved = false;
+      startX = e.clientX; startScroll = chefsRail.scrollLeft;
+      chefsRail.classList.add('dragging');
+      chefsRail.setPointerCapture(e.pointerId);
+    });
+    chefsRail.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 3) dragMoved = true;
+      chefsRail.scrollLeft = startScroll - dx;
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      chefsRail.classList.remove('dragging');
+      pause();
+      if (dragMoved) { const stop = (ev) => ev.preventDefault(); chefsRail.addEventListener('click', stop, { once: true, capture: true }); }
+    };
+    chefsRail.addEventListener('pointerup', endDrag);
+    chefsRail.addEventListener('pointercancel', endDrag);
+    chefsRail.addEventListener('wheel', pause, { passive: true });
+    chefsRail.addEventListener('touchstart', pause, { passive: true });
+  }
+
   /* ---------- contact form (Netlify Forms) ---------- */
   const form = $('form[data-netlify]');
   if (form) {

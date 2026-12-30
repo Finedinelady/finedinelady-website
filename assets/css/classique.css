@@ -179,6 +179,8 @@
 .collage .photo { margin: 0; background: none; }
 .collage .photo img { aspect-ratio: 3 / 4; }
 .collage .photo figcaption { text-align: center; }
+.collage-single { grid-template-columns: minmax(0, 420px); justify-content: center; }
+.collage-single .photo img { aspect-ratio: 1350 / 1710; }
 .ivory-soft { background: var(--cocoa); }
 .steps { margin-top: 56px; }
 .clients-band { text-align: center; border-top: 1px solid var(--line); overflow: hidden; padding-bottom: 36px; }
@@ -197,6 +199,19 @@
 .clients-track .client-name { font: 500 12px/1 var(--font-sans); letter-spacing: .22em; text-transform: uppercase; color: var(--ink-muted); }
 .clients-track .client-logo--sm { height: 50px; min-height: 50px; max-width: 380px; }
 @media (max-width: 640px) { .clients-track .client-item { padding: 0 28px; gap: 10px; } .clients-track .client-logo { height: 50px; min-height: 50px; max-width: 320px; } .clients-track .client-logo--sm { height: 40px; min-height: 40px; max-width: 260px; } }
+
+.chefs-band { text-align: center; border-top: 1px solid var(--line); overflow: hidden; padding-block: 36px; }
+.chefs-marquee { display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; touch-action: pan-x; cursor: grab; user-select: none; }
+.chefs-marquee::-webkit-scrollbar { display: none; }
+.chefs-marquee.dragging { cursor: grabbing; }
+.chefs-track { display: flex; flex-shrink: 0; align-items: flex-start; }
+.chefs-track .chef-item { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 42px; }
+.chefs-track .chef-photo { width: 110px; height: 110px; border-radius: 4px; object-fit: cover; display: block; box-shadow: 0 2px 14px rgba(0, 0, 0, .3); flex-shrink: 0; pointer-events: none; -webkit-user-drag: none; }
+.chefs-track .chef-line { width: 42px; height: 1px; background: var(--champagne); flex-shrink: 0; }
+.chefs-track .chef-name { font: 500 10.5px/1.5 var(--font-sans); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-muted); text-align: center; }
+.chefs-track .chef-name .chef-name-main { display: block; white-space: nowrap; }
+.chefs-track .chef-name .chef-name-loc { display: block; white-space: normal; max-width: 190px; }
+@media (max-width: 640px) { .chefs-track .chef-item { padding: 0 24px; gap: 10px; } .chefs-track .chef-photo { width: 84px; height: 84px; } }
 
 .contact-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 72px; align-items: start; }
 .direct { display: grid; gap: 8px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
