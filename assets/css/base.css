@@ -131,8 +131,8 @@ figcaption { font-size: 14px; color: var(--ink-muted); margin-top: 12px; }
 .g-tab[aria-selected="true"] { color: var(--ink); }
 .g-tab[aria-selected="true"]::after { transform: scaleX(1); }
 .g-head { margin-bottom: 28px; }
-.g-intro { color: var(--ink); max-width: 680px; margin-bottom: 48px; }
-.g-intro p:first-child::first-letter { font: 500 64px/.8 var(--font-display); float: left; padding: 8px 10px 0 0; color: var(--champagne); }
+.g-intro { color: var(--ink); max-width: 756px; margin: 0 auto 48px; text-align: center; }
+.g-intro p:first-child::first-letter { font: 500 64px/.8 var(--font-display); color: var(--champagne); }
 .g-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .g-filter .chip[aria-pressed="true"] { background: var(--ivory); border-color: var(--ivory); color: var(--ivory-ink); }
 .g-map { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); background: var(--ivory); color: var(--ivory-ink); }
@@ -144,6 +144,7 @@ figcaption { font-size: 14px; color: var(--ink-muted); margin-top: 12px; }
 .m-water path { stroke: #c7cfd1; stroke-width: 16; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .m-water .ring { stroke-width: 20; }
 .m-sea { fill: #c7d7d9; }
+.m-coast { fill: var(--ivory-2); stroke: var(--ivory-line); stroke-width: 2; }
 .m-place rect { fill: #e2d6c3; stroke: var(--ivory-line); }
 .m-mark * { fill: #cbbda7; }
 .m-label text { font: 500 17px var(--font-sans); fill: var(--ivory-muted); letter-spacing: .04em; }

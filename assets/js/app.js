@@ -112,10 +112,17 @@
     let hidden = new Set(); let active = null; let spin = -14;
 
     /* real coordinates -> illustrated map (viewBox 1000 x 800).
-       Delft has its own hand-drawn streets below, calibrated to a fixed box.
-       Any other city gets its pins placed on a plain map, auto-framed around
-       its own spots, until it gets a hand-drawn map of its own. */
+       Every guide now gets its own hand-drawn map, calibrated to a fixed box
+       and built from real streets, water and landmarks near its spots.
+       A city with no box of its own (e.g. a brand-new "coming soon" guide)
+       falls back to a plain auto-framed map until it gets one. */
     const delftBbox = [4.34673, 4.37028, 52.0062, 52.0178]; // lngMin, lngMax, latMin, latMax
+    const hagueBbox = [4.296, 4.330, 52.064, 52.090];
+    const curacaoBbox = [-69.17, -68.74, 11.95, 12.40];
+    const londonBbox = [-0.205, -0.068, 51.4935, 51.5305];
+    const donostiaBbox = [-2.030, -1.900, 43.258, 43.333];
+    const ibizaBbox = [1.14, 1.58, 38.80, 39.16];
+    const CITY_BBOX = { delft: delftBbox, thehague: hagueBbox, curacao: curacaoBbox, london: londonBbox, donostia: donostiaBbox, ibiza: ibizaBbox };
     const autoBbox = (g) => {
       const mapped = g.spots.filter((s) => !s.offmap && !s.pinPos);
       const lats = mapped.map((s) => s.lat), lngs = mapped.map((s) => s.lng);
@@ -123,50 +130,185 @@
       const latPad = (latMax - latMin) * 0.3 || 0.01, lngPad = (lngMax - lngMin) * 0.3 || 0.01;
       return [lngMin - lngPad, lngMax + lngPad, latMin - latPad, latMax + latPad];
     };
+    /* a standalone projector for a fixed box, used to hand-build each city's
+       static map artwork once, independent of whichever city is live */
+    const projFor = (bbox) => {
+      const [LNG0, LNG1, LAT0, LAT1] = bbox;
+      const Pf = (lat, lng) => [((lng - LNG0) / (LNG1 - LNG0)) * 1000, ((LAT1 - lat) / (LAT1 - LAT0)) * 800];
+      const ptf = (lat, lng) => Pf(lat, lng).map((v) => v.toFixed(0)).join(' ');
+      return { P: Pf, pt: ptf };
+    };
     let P = (lat, lng) => [((lng - 4.34673) / 0.02355) * 1000, ((52.0178 - lat) / 0.0116) * 800];
     const setMapFor = (key) => {
-      const [LNG0, LNG1, LAT0, LAT1] = key === 'delft' ? delftBbox : autoBbox(G[key]);
+      const [LNG0, LNG1, LAT0, LAT1] = CITY_BBOX[key] || autoBbox(G[key]);
       P = (lat, lng) => [((lng - LNG0) / (LNG1 - LNG0)) * 1000, ((LAT1 - lat) / (LAT1 - LAT0)) * 800];
     };
     const pt = (lat, lng) => P(lat, lng).map((v) => v.toFixed(0)).join(' ');
-    const plainMap = `<rect width="1000" height="800" class="m-paper"/>
-      <g class="m-compass" transform="translate(940 60)"><circle r="22"/><path d="M0 -15 L6 4 L0 0 L-6 4 Z"/><text y="38" text-anchor="middle">N</text></g>`;
+    const compass = `<g class="m-compass" transform="translate(940 60)"><circle r="22"/><path d="M0 -15 L6 4 L0 0 L-6 4 Z"/><text y="38" text-anchor="middle">N</text></g>`;
+    /* small landmark glyphs reused across the region-scale maps: a hill/peak and
+       a tiny chapel silhouette, both filled in the same tan as the other m-mark
+       footprints so they read as "notable point" rather than a pin */
+    const peak = (x, y, big) => `<path d="M${x - (big ? 22 : 14)},${y + 10} L${x - 4},${y - (big ? 24 : 15)} L${x + 4},${y - (big ? 10 : 6)} L${x + (big ? 22 : 14)},${y + 10} Z"/>`;
+    const chapel = (x, y) => `<path d="M${x - 9},${y + 10} L${x - 9},${y - 2} L${x},${y - 13} L${x + 9},${y - 2} L${x + 9},${y + 10} Z"/><rect x="${x - 1.5}" y="${y - 20}" width="3" height="8"/>`;
+    const plainMap = `<rect width="1000" height="800" class="m-paper"/>${compass}`;
+
+    const { P: Pd, pt: ptd } = projFor(delftBbox);
     const delftMap = `
       <rect width="1000" height="800" class="m-paper"/>
       <g class="m-street">
-        <path d="M${pt(52.0150, 4.3460)} L${pt(52.0138, 4.3725)}"/><path d="M${pt(52.0098, 4.3460)} L${pt(52.0090, 4.3725)}"/>
-        <path d="M${pt(52.0182, 4.3605)} L${pt(52.0048, 4.3622)}"/><path d="M${pt(52.0182, 4.3520)} L${pt(52.0048, 4.3528)}"/>
-        <path d="M${pt(52.0182, 4.3650)} L${pt(52.0048, 4.3700)}"/>
+        <path d="M${ptd(52.0150, 4.3460)} L${ptd(52.0138, 4.3725)}"/><path d="M${ptd(52.0098, 4.3460)} L${ptd(52.0090, 4.3725)}"/>
+        <path d="M${ptd(52.0182, 4.3605)} L${ptd(52.0048, 4.3622)}"/><path d="M${ptd(52.0182, 4.3520)} L${ptd(52.0048, 4.3528)}"/>
+        <path d="M${ptd(52.0182, 4.3650)} L${ptd(52.0048, 4.3700)}"/>
       </g>
-      
       <g class="m-water">
-        <path class="ring" d="M${pt(52.0172, 4.3530)} L${pt(52.0170, 4.3660)} Q${pt(52.0170, 4.3686)} ${pt(52.0160, 4.3686)} L${pt(52.0068, 4.3690)} Q${pt(52.0056, 4.3690)} ${pt(52.0056, 4.3668)} L${pt(52.0058, 4.3528)} Q${pt(52.0058, 4.3504)} ${pt(52.0070, 4.3504)} L${pt(52.0160, 4.3502)} Q${pt(52.0172, 4.3502)} ${pt(52.0172, 4.3530)} Z"/>
-        <path d="M${pt(52.0175, 4.3540)} Q${pt(52.0128, 4.3546)} ${pt(52.0100, 4.3552)} T${pt(52.0058, 4.3561)}"/>
-        <path d="M${pt(52.0162, 4.3568)} L${pt(52.0118, 4.3571)} L${pt(52.0056, 4.3574)}"/>
-        <path d="M${pt(52.0106, 4.3627)} Q${pt(52.0090, 4.3645)} ${pt(52.0071, 4.3668)}"/>
-        <path d="M${pt(52.0130, 4.3596)} L${pt(52.0130, 4.3640)}"/>
+        <path class="ring" d="M${ptd(52.0172, 4.3530)} L${ptd(52.0170, 4.3660)} Q${ptd(52.0170, 4.3686)} ${ptd(52.0160, 4.3686)} L${ptd(52.0068, 4.3690)} Q${ptd(52.0056, 4.3690)} ${ptd(52.0056, 4.3668)} L${ptd(52.0058, 4.3528)} Q${ptd(52.0058, 4.3504)} ${ptd(52.0070, 4.3504)} L${ptd(52.0160, 4.3502)} Q${ptd(52.0172, 4.3502)} ${ptd(52.0172, 4.3530)} Z"/>
+        <path d="M${ptd(52.0175, 4.3540)} Q${ptd(52.0128, 4.3546)} ${ptd(52.0100, 4.3552)} T${ptd(52.0058, 4.3561)}"/>
+        <path d="M${ptd(52.0162, 4.3568)} L${ptd(52.0118, 4.3571)} L${ptd(52.0056, 4.3574)}"/>
+        <path d="M${ptd(52.0106, 4.3627)} Q${ptd(52.0090, 4.3645)} ${ptd(52.0071, 4.3668)}"/>
+        <path d="M${ptd(52.0130, 4.3596)} L${ptd(52.0130, 4.3640)}"/>
       </g>
       <g class="m-place">
-        <rect x="${P(52.0120, 4.3578)[0]}" y="${P(52.0120, 4.3578)[1]}" width="${P(0, 4.3608)[0] - P(0, 4.3578)[0]}" height="${P(52.0113, 0)[1] - P(52.0120, 0)[1]}"/>
-        <rect x="${P(52.0115, 4.3615)[0]}" y="${P(52.0115, 4.3615)[1]}" width="30" height="20"/>
+        <rect x="${Pd(52.0120, 4.3578)[0]}" y="${Pd(52.0120, 4.3578)[1]}" width="${Pd(0, 4.3608)[0] - Pd(0, 4.3578)[0]}" height="${Pd(52.0113, 0)[1] - Pd(52.0120, 0)[1]}"/>
+        <rect x="${Pd(52.0115, 4.3615)[0]}" y="${Pd(52.0115, 4.3615)[1]}" width="30" height="20"/>
       </g>
       <g class="m-mark">
-        <circle cx="${P(52.01207, 4.36093)[0]}" cy="${P(52.01207, 4.36093)[1]}" r="9"/>
-        <circle cx="${P(52.01295, 4.35517)[0]}" cy="${P(52.01295, 4.35517)[1]}" r="9"/>
-        <rect x="${P(52.0068, 4.3560)[0]}" y="${P(52.0068, 4.3560)[1]}" width="56" height="16"/>
-        <circle cx="${P(52.00715, 4.36669)[0]}" cy="${P(52.00715, 4.36669)[1]}" r="10"/>
+        <circle cx="${Pd(52.01207, 4.36093)[0]}" cy="${Pd(52.01207, 4.36093)[1]}" r="9"/>
+        <circle cx="${Pd(52.01295, 4.35517)[0]}" cy="${Pd(52.01295, 4.35517)[1]}" r="9"/>
+        <rect x="${Pd(52.0068, 4.3560)[0]}" y="${Pd(52.0068, 4.3560)[1]}" width="56" height="16"/>
+        <circle cx="${Pd(52.00715, 4.36669)[0]}" cy="${Pd(52.00715, 4.36669)[1]}" r="10"/>
       </g>
       <g class="m-label">
-        <text x="${P(52.0118, 4.3593)[0]}" y="${P(52.0118, 4.3593)[1]}" text-anchor="middle">Markt</text>
-        <text x="${P(52.0124, 4.3612)[0]}" y="${P(52.0124, 4.3612)[1]}">Nieuwe Kerk</text>
-        <text x="${P(52.0134, 4.3550)[0]}" y="${P(52.0134, 4.3550)[1]}" text-anchor="end">Oude Kerk</text>
-        <text x="${P(52.0064, 4.3560)[0]}" y="${P(52.0064, 4.3560)[1]}" text-anchor="end">Station</text>
-        <text x="${P(52.0066, 4.3672)[0]}" y="${P(52.0066, 4.3672)[1]}">Oostpoort</text>
-        <text x="${P(52.0104, 4.3626)[0]}" y="${P(52.0104, 4.3626)[1]}">Beestenmarkt</text>
-        <text x="${P(52.0176, 4.3540)[0]}" y="${P(52.0176, 4.3540)[1]}" class="canal">Singel</text>
-        <text x="${P(52.0160, 4.3528)[0]}" y="${P(52.0160, 4.3528)[1]}" class="canal" transform="rotate(84 ${pt(52.0160, 4.3528).replace(' ', ' ')})">Oude Delft</text>
+        <text x="${Pd(52.0118, 4.3593)[0]}" y="${Pd(52.0118, 4.3593)[1]}" text-anchor="middle">Markt</text>
+        <text x="${Pd(52.0124, 4.3612)[0]}" y="${Pd(52.0124, 4.3612)[1]}">Nieuwe Kerk</text>
+        <text x="${Pd(52.0134, 4.3550)[0]}" y="${Pd(52.0134, 4.3550)[1]}" text-anchor="end">Oude Kerk</text>
+        <text x="${Pd(52.0064, 4.3560)[0]}" y="${Pd(52.0064, 4.3560)[1]}" text-anchor="end">Station</text>
+        <text x="${Pd(52.0066, 4.3672)[0]}" y="${Pd(52.0066, 4.3672)[1]}">Oostpoort</text>
+        <text x="${Pd(52.0104, 4.3626)[0]}" y="${Pd(52.0104, 4.3626)[1]}">Beestenmarkt</text>
+        <text x="${Pd(52.0176, 4.3540)[0]}" y="${Pd(52.0176, 4.3540)[1]}" class="canal">Singel</text>
+        <text x="${Pd(52.0160, 4.3528)[0]}" y="${Pd(52.0160, 4.3528)[1]}" class="canal" transform="rotate(84 ${ptd(52.0160, 4.3528).replace(' ', ' ')})">Oude Delft</text>
       </g>
-      <g class="m-compass" transform="translate(940 60)"><circle r="22"/><path d="M0 -15 L6 4 L0 0 L-6 4 Z"/><text y="38" text-anchor="middle">N</text></g>`;
+      ${compass}`;
+
+    const { pt: pth } = projFor(hagueBbox);
+    const hagueMap = `
+      <rect width="1000" height="800" class="m-paper"/>
+      <g class="m-park"><rect x="665" y="150" width="190" height="110"/></g>
+      <g class="m-street">
+        <path d="M${pth(52.0803, 4.3115)} L${pth(52.0845, 4.3210)}"/>
+        <path d="M${pth(52.0824, 4.3095)} L${pth(52.0803, 4.3135)}"/>
+        <path d="M${pth(52.0838, 4.3150)} L${pth(52.0838, 4.3195)}"/>
+      </g>
+      <g class="m-water">
+        <path class="ring" d="M${pth(52.0810, 4.3110)} L${pth(52.0810, 4.3140)} L${pth(52.0798, 4.3140)} L${pth(52.0798, 4.3110)} Z"/>
+      </g>
+      <g class="m-place">
+        <rect x="${pth(52.0828, 4.3122).split(' ')[0]}" y="${pth(52.0828, 4.3122).split(' ')[1]}" width="34" height="22"/>
+      </g>
+      <g class="m-mark">
+        <circle cx="${pth(52.0824, 4.3131).split(' ')[0]}" cy="${pth(52.0824, 4.3131).split(' ')[1]}" r="9"/>
+        <circle cx="${pth(52.0799, 4.3132).split(' ')[0]}" cy="${pth(52.0799, 4.3132).split(' ')[1]}" r="9"/>
+      </g>
+      <g class="m-label">
+        <text x="${pth(52.0820, 4.3160).split(' ')[0]}" y="${pth(52.0820, 4.3160).split(' ')[1]}">Lange Voorhout</text>
+        <text x="${pth(52.0829, 4.3112).split(' ')[0]}" y="${pth(52.0829, 4.3112).split(' ')[1]}" text-anchor="end">Noordeinde</text>
+        <text x="${pth(52.0798, 4.3095).split(' ')[0]}" y="${pth(52.0798, 4.3095).split(' ')[1]}" text-anchor="end" class="canal">Hofvijver</text>
+        <text x="${pth(52.0860, 4.3210).split(' ')[0]}" y="${pth(52.0860, 4.3210).split(' ')[1]}">Malieveld</text>
+        <text x="${pth(52.0841, 4.3178).split(' ')[0]}" y="${pth(52.0841, 4.3178).split(' ')[1]}">Denneweg</text>
+      </g>
+      ${compass}`;
+
+    /* Curacao's island outline, hand-drawn as a plain polygon (no curve guesswork)
+       and checked point-by-point against every real spot in the guide so none of
+       them end up offshore. Willemstad's bay is the one real indent; the rest of
+       the coast is kept generous on purpose. */
+    const curacaoMap = `
+      <rect width="1000" height="800" class="m-paper"/>
+      <g class="m-water">
+        <path class="ring" d="M23,9 L244,178 L372,249 L488,302 L628,329 L767,356 L884,391 L965,444 L1023,551 L1000,658 L884,702 L744,684 L628,640 L535,604 L488,578 L523,542 L551,516 L581,533 L586,560 L558,587 L488,604 L372,613 L256,587 L163,533 L93,444 L47,320 L28,178 Z"/>
+      </g>
+      <g class="m-street">
+        <path d="M500,585 L620,575"/>
+        <path d="M540,605 L540,545"/>
+      </g>
+      <g class="m-place"><rect x="618" y="590" width="30" height="18"/></g>
+      <g class="m-mark">
+        ${peak(280, 230)}
+        <circle cx="558" cy="560" r="9"/>
+      </g>
+      <g class="m-label">
+        <text x="558" y="605" text-anchor="middle">Willemstad</text>
+        <text x="40" y="60">Westpunt</text>
+        <text x="280" y="268" text-anchor="middle">Christoffelberg</text>
+        <text x="733" y="640">Jan Thiel</text>
+      </g>
+      ${compass}`;
+
+    const { pt: ptl } = projFor(londonBbox);
+    const londonMap = `
+      <rect width="1000" height="800" class="m-paper"/>
+      <g class="m-park"><rect x="177" y="412" width="220" height="180"/></g>
+      <g class="m-water">
+        <path d="M${ptl(51.5010, -0.1246)} Q${ptl(51.5057, -0.1170)} ${ptl(51.5106, -0.1037)} T${ptl(51.5055, -0.0754)}"/>
+      </g>
+      <g class="m-label">
+        <text x="${ptl(51.5128, -0.1416).split(' ')[0]}" y="${(+ptl(51.5128, -0.1416).split(' ')[1] - 48)}" text-anchor="middle">Mayfair</text>
+        <text x="${ptl(51.5143, -0.0824).split(' ')[0]}" y="${ptl(51.5143, -0.0824).split(' ')[1]}" text-anchor="end">The City</text>
+        <text x="${ptl(51.5073, -0.1657).split(' ')[0]}" y="${ptl(51.5073, -0.1657).split(' ')[1]}" text-anchor="middle">Hyde Park</text>
+        <text x="${ptl(51.5057, -0.1170).split(' ')[0]}" y="${ptl(51.5057, -0.1170).split(' ')[1]}" class="canal">River Thames</text>
+      </g>
+      ${compass}`;
+
+    /* Donostia's La Concha bay, also hand-drawn as a plain validated polygon:
+       the coastline stays close to the top of the frame (the sea is a thin band
+       up there) so the whole restaurant cluster around the bay sits safely on land. */
+    const donostiaMap = `
+      <rect width="1000" height="800" class="m-paper"/>
+      <g class="m-water">
+        <path d="M0,0 L146,139 L246,64 L346,75 L420,35 L520,20 L620,55 L731,32 L1000,0"/>
+      </g>
+      <g class="m-street">
+        <path d="M300,110 L400,100"/>
+        <path d="M350,130 L350,90"/>
+      </g>
+      <g class="m-mark">
+        ${peak(135, 187)}
+        ${chapel(350, 112)}
+        <circle cx="350" cy="80" r="9"/>
+      </g>
+      <g class="m-label">
+        <text x="346" y="150" text-anchor="middle" class="canal">La Concha</text>
+        <text x="350" y="60" text-anchor="middle">Parte Vieja</text>
+        <text x="135" y="215" text-anchor="middle">Monte Igeldo</text>
+        <text x="373" y="78" text-anchor="middle">Monte Urgull</text>
+        <text x="169" y="258" text-anchor="end">Antiguo</text>
+        <text x="623" y="150">Gros</text>
+      </g>
+      ${compass}`;
+
+    /* Ibiza's silhouette, same validated-polygon approach, including Es Vedra
+       (the famous rock islet off the south-west coast) as a small peak glyph. */
+    const ibizaMap = `
+      <rect width="1000" height="800" class="m-paper"/>
+      <g class="m-water">
+        <path class="ring" d="M750,67 L852,111 L920,222 L927,356 L905,444 L868,533 L905,589 L868,644 L777,700 L636,722 L500,711 L364,689 L216,667 L125,644 L114,578 L148,500 L193,444 L261,422 L330,411 L352,389 L325,356 L348,311 L420,267 L511,222 L602,178 L670,122 L716,89 Z"/>
+      </g>
+      <g class="m-street">
+        <path d="M630,545 L700,575"/>
+        <path d="M666,590 L666,535"/>
+      </g>
+      <g class="m-mark">
+        ${chapel(666, 560)}
+        ${peak(150, 649)}
+      </g>
+      <g class="m-label">
+        <text x="666" y="588" text-anchor="middle">Eivissa</text>
+        <text x="150" y="678" text-anchor="middle">Es Vedr\u00e0</text>
+        <text x="352" y="398" text-anchor="end">Sant Antoni</text>
+        <text x="898" y="391">Santa Eulalia</text>
+      </g>
+      ${compass}`;
+
+    const CITY_MAP = { delft: delftMap, thehague: hagueMap, curacao: curacaoMap, london: londonMap, donostia: donostiaMap, ibiza: ibizaMap };
 
     const CATORDER = ['fine', 'lunch', 'pintxos', 'sweet', 'drinks', 'stay', 'skip', 'beachclub'];
     const CORE_CATS = ['fine', 'lunch', 'sweet', 'drinks', 'stay', 'skip'];
@@ -245,7 +387,7 @@
           ${is3d ? `<button type="button" class="chip view-toggle" aria-pressed="${document.body.classList.contains('flat')}">Flat view</button>` : ''}</div>
         <div class="g-map">
           <div class="g-canvas"><div class="g-stage"${is3d ? ` style="--spin:${spin}deg"` : ''}><div class="g-plane">
-            <svg viewBox="0 0 1000 800" role="img" aria-label="Illustrated map of ${esc(g.name)}">${city === 'delft' ? delftMap : plainMap}</svg>
+            <svg viewBox="0 0 1000 800" role="img" aria-label="Illustrated map of ${esc(g.name)}">${CITY_MAP[city] || plainMap}</svg>
             ${sp.map(pinHTML).join('')}</div></div>
             <p class="g-note">Illustrated map</p></div>
           <div class="g-side">${card(g.spots[active])}</div>
@@ -517,6 +659,47 @@
     chefsRail.addEventListener('pointercancel', endDrag);
     chefsRail.addEventListener('wheel', pause, { passive: true });
     chefsRail.addEventListener('touchstart', pause, { passive: true });
+  }
+
+  /* ---------- clients marquee: same grab/swipe behaviour as the chefs rail ---------- */
+  const clientsRail = $('.clients-marquee');
+  if (clientsRail) {
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let dragging = false, dragMoved = false, startX = 0, startScroll = 0, resumeAt = 0;
+    const loop = () => {
+      const half = clientsRail.scrollWidth / 2;
+      if (half > 0) {
+        if (!dragging && !reduceMotion && performance.now() > resumeAt) clientsRail.scrollLeft += 0.5;
+        if (clientsRail.scrollLeft >= half) clientsRail.scrollLeft -= half;
+        else if (clientsRail.scrollLeft < 0) clientsRail.scrollLeft += half;
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    const pause = () => { resumeAt = performance.now() + 2600; };
+    clientsRail.addEventListener('pointerdown', (e) => {
+      dragging = true; dragMoved = false;
+      startX = e.clientX; startScroll = clientsRail.scrollLeft;
+      clientsRail.classList.add('dragging');
+      clientsRail.setPointerCapture(e.pointerId);
+    });
+    clientsRail.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 3) dragMoved = true;
+      clientsRail.scrollLeft = startScroll - dx;
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      clientsRail.classList.remove('dragging');
+      pause();
+      if (dragMoved) { const stop = (ev) => ev.preventDefault(); clientsRail.addEventListener('click', stop, { once: true, capture: true }); }
+    };
+    clientsRail.addEventListener('pointerup', endDrag);
+    clientsRail.addEventListener('pointercancel', endDrag);
+    clientsRail.addEventListener('wheel', pause, { passive: true });
+    clientsRail.addEventListener('touchstart', pause, { passive: true });
   }
 
   /* ---------- contact form (Netlify Forms) ---------- */
